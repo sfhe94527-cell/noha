@@ -13,24 +13,22 @@ export default {
     }
     try {
       const { message } = await request.json();
-      const res = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY,
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: "You are Noha, a warm and helpful AI assistant. Reply in the same language the user writes in." }],
-            },
-            contents: [{ parts: [{ text: message }] }],
-          }),
-        }
-      );
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + env.GROQ_API_KEY,
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages: [
+            { role: "system", content: "You are Noha, a warm and helpful AI assistant. Reply in the same language the user writes in." },
+            { role: "user", content: message },
+          ],
+        }),
+      });
       const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I could not reply.";
+      const reply = data?.choices?.[0]?.message?.content || "Sorry, I could not reply.";
       return Response.json({ reply }, { headers: cors });
     } catch (e) {
       return Response.json({ error: String(e) }, { status: 500, headers: cors });
